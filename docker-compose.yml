@@ -1,0 +1,42 @@
+services:
+  mariadb:
+    image: mariadb:10.11
+    container_name: company-db
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_DATABASE: company_db
+      MARIADB_USER: company_user
+      MARIADB_PASSWORD: Company@123456
+    volumes:
+      - ./mariadb-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      app-net:
+
+  backend:
+    build: ./backend
+    container_name: company-api
+    restart: always
+    depends_on:
+      - mariadb
+    ports:
+      - "8080:8080"
+    networks:
+      app-net:
+
+  frontend:
+    build: ./frontend
+    container_name: company-web
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      app-net:
+
+networks:
+  app-net:
+    driver: bridge
